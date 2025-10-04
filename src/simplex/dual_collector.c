@@ -36,6 +36,7 @@ DUAL_COLLECTOR *dual_collector_create(int m, int n, int initial_capacity)
       dc->m = m;
       dc->n = n;
       dc->enabled = 1;
+      dc->last_iteration = -1;  /* no iteration collected yet */
       dc->solutions = talloc(initial_capacity, DUAL_SOLUTION);
 
       return dc;
@@ -62,6 +63,10 @@ void dual_collector_add(DUAL_COLLECTOR *dc, int iteration, double obj_val,
 
       xassert(dc != NULL);
       if (!dc->enabled) return;
+
+      /* skip if this iteration was already collected (prevent duplicates) */
+      if (iteration == dc->last_iteration)
+         return;
 
       /* expand capacity if needed */
       if (dc->count >= dc->capacity)
@@ -93,6 +98,7 @@ void dual_collector_add(DUAL_COLLECTOR *dc, int iteration, double obj_val,
          sol->col_dual[i] = col_dual[i];
 
       dc->count++;
+      dc->last_iteration = iteration;  /* update last collected iteration */
 }
 
 /***********************************************************************

@@ -43,6 +43,8 @@ struct DUAL_COLLECTOR
       /* problem dimensions (fixed for all solutions) */
       int enabled;
       /* flag: 1 = collecting enabled, 0 = disabled */
+      int last_iteration;
+      /* last iteration number that was collected (to prevent duplicates) */
 };
 
 #define dual_collector_create _glp_dual_collector_create
