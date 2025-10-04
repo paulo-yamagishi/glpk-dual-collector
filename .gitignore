@@ -1,0 +1,36 @@
+# Build artifacts
+*.o
+*.lo
+*.la
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+.libs/
+.deps/
+
+# Autotools
+autom4te.cache/
+config.log
+config.status
+Makefile
+config.h
+stamp-h1
+libtool
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test outputs
+*.log
+*.trs
+test-driver
+
+# Custom outputs
+dual_solutions.txt
