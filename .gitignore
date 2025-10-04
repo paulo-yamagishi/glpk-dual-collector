@@ -34,3 +34,12 @@ test-driver
 
 # Custom outputs
 dual_solutions.txt
+
+# Test executables and outputs
+test_dual_*
+test_real_*
+verify_*
+instance_dual_*
+*.csv
+*.bin
+*.dSYM/
