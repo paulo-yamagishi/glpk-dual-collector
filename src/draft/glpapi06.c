@@ -524,6 +524,9 @@ void glp_init_smcp(glp_smcp *parm)
       parm->shift = GLP_ON;
       parm->aorn = GLP_USE_NT;
 #endif
+      /* dual solution collector parameters */
+      parm->dual_collector = NULL;
+      parm->dual_collect_freq = 0; /* disabled by default */
       return;
 }
 

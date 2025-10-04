@@ -28,6 +28,7 @@
 #include "spxat.h"
 #include "spxnt.h"
 #include "spxprob.h"
+#include "dual_collector.h"
 #include "spychuzc.h"
 #include "spychuzr.h"
 #if 0 /* 11/VI-2017 */
@@ -197,6 +198,12 @@ struct csa
       int ns_cnt, ls_cnt;
       /* normal and long-step iteration count */
 #endif
+      /*--------------------------------------------------------------*/
+      /* dual solution collector */
+      DUAL_COLLECTOR *dual_collector;
+      /* pointer to dual collector (NULL if disabled) */
+      int dual_collect_freq;
+      /* collection frequency (0 = disabled) */
 };
 
 /***********************************************************************
@@ -1393,6 +1400,29 @@ loop: /* main loop starts here */
       /* at this point the basis factorization and all basic solution
        * components are valid */
       xassert(lp->valid && csa->beta_st && csa->d_st);
+      /* collect dual solution if collector is enabled and in Phase II */
+      if (csa->dual_collector != NULL && csa->dual_collect_freq > 0 &&
+          csa->phase == 2 && csa->it_cnt % csa->dual_collect_freq == 0)
+      {  /* At this point, pi (simplex multipliers) were computed earlier
+          * in spx_eval_pi() and d (reduced costs) are valid */
+          double *row_dual = csa->work;  /* we'll recompute pi here */
+          double *col_dual = talloc(1+n, double);
+          int j, k;
+          /* recompute simplex multipliers (they're in csa->work buffer) */
+          spx_eval_pi(lp, row_dual);
+          /* initialize all column duals to zero (basic variables) */
+          for (k = 0; k <= n; k++)
+             col_dual[k] = 0.0;
+          /* set reduced costs for non-basic variables */
+          for (j = 1; j <= n-m; j++)
+          {  k = head[m+j]; /* x[k] = xN[j] */
+             col_dual[k] = csa->d[j];
+          }
+          /* add solution to collector */
+          dual_collector_add(csa->dual_collector, csa->it_cnt,
+                spx_eval_obj(lp, csa->beta), row_dual, col_dual);
+          tfree(col_dual);
+      }
 #ifdef GLP_DEBUG
       check_flags(csa);
 #endif
@@ -2004,6 +2034,9 @@ int spy_dual(glp_prob *P, const glp_smcp *parm)
 #if 1 /* 23/III-2016 */
       csa->ns_cnt = csa->ls_cnt = 0;
 #endif
+      /* initialize dual solution collector */
+      csa->dual_collector = (DUAL_COLLECTOR *)parm->dual_collector;
+      csa->dual_collect_freq = parm->dual_collect_freq;
       /* try to solve working LP */
       ret = dual_simplex(csa);
       /* return basis factorization back to problem object */

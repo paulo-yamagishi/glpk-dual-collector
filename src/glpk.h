@@ -36,6 +36,9 @@ extern "C" {
 typedef struct glp_prob glp_prob;
 /* LP/MIP problem object */
 
+typedef struct glp_dual_collector glp_dual_collector;
+/* dual solution collector (opaque pointer) */
+
 /* optimization direction flag: */
 #define GLP_MIN            1  /* minimization */
 #define GLP_MAX            2  /* maximization */
@@ -140,8 +143,13 @@ typedef struct
       int aorn;               /* option to use A or N: */
 #define GLP_USE_AT         1  /* use A matrix in row-wise format */
 #define GLP_USE_NT         2  /* use N matrix in row-wise format */
-      double foo_bar[33];     /* (reserved) */
 #endif
+      /* dual solution collector (collects all intermediate dual solutions) */
+      glp_dual_collector *dual_collector;
+      /* pointer to dual collector object; if NULL, collection disabled */
+      int dual_collect_freq;
+      /* collection frequency: collect every N iterations (0=disabled) */
+      double foo_bar[31];     /* (reserved) */
 } glp_smcp;
 
 typedef struct
@@ -1163,6 +1171,69 @@ int glp_top_sort(glp_graph *G, int v_num);
 
 int glp_wclique_exact(glp_graph *G, int v_wgt, double *sol, int v_set);
 /* find maximum weight clique with exact algorithm */
+
+/* ---------------------------------------------------------------------- */
+/* Dual solution collector API (collects intermediate dual solutions) */
+/* ---------------------------------------------------------------------- */
+
+glp_dual_collector *glp_create_dual_collector(int m, int n,
+      int initial_capacity);
+/* create dual solution collector
+ * m - number of constraints (rows)
+ * n - number of variables (columns)
+ * initial_capacity - initial storage capacity (will grow automatically)
+ * returns pointer to collector object */
+
+int glp_dual_collector_count(glp_dual_collector *dc);
+/* get number of solutions collected
+ * dc - collector object
+ * returns number of collected solutions */
+
+int glp_dual_collector_get_iteration(glp_dual_collector *dc, int index);
+/* get iteration number for solution at index
+ * dc - collector object
+ * index - solution index (0-based)
+ * returns iteration number, or -1 if index out of range */
+
+double glp_dual_collector_get_objval(glp_dual_collector *dc, int index);
+/* get objective value for solution at index
+ * dc - collector object
+ * index - solution index (0-based)
+ * returns objective value */
+
+void glp_dual_collector_get_row_dual(glp_dual_collector *dc, int index,
+      double row_dual[]);
+/* get dual values for constraints (simplex multipliers)
+ * dc - collector object
+ * index - solution index (0-based)
+ * row_dual - output array [1+m] to store dual values */
+
+void glp_dual_collector_get_col_dual(glp_dual_collector *dc, int index,
+      double col_dual[]);
+/* get reduced costs for variables
+ * dc - collector object
+ * index - solution index (0-based)
+ * col_dual - output array [1+n] to store reduced costs */
+
+void glp_dual_collector_save_csv(glp_dual_collector *dc,
+      const char *filename);
+/* save all solutions to CSV file
+ * dc - collector object
+ * filename - output file path */
+
+void glp_dual_collector_save_binary(glp_dual_collector *dc,
+      const char *filename);
+/* save all solutions to binary file
+ * dc - collector object
+ * filename - output file path */
+
+void glp_dual_collector_print_summary(glp_dual_collector *dc);
+/* print summary statistics about collected solutions
+ * dc - collector object */
+
+void glp_delete_dual_collector(glp_dual_collector *dc);
+/* delete dual solution collector and free all memory
+ * dc - collector object to delete */
 
 #ifdef __cplusplus
 }
