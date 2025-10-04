@@ -125,7 +125,11 @@ DUAL_SOLUTION *dual_collector_get(DUAL_COLLECTOR *dc, int index)
 *
 *  This routine exports all collected solutions to a CSV file.
 *
-*  Format: iteration,obj_val,row_1,...,row_m,col_1,...,col_n
+*  Format: iteration,u_T_e,u_1,...,u_m,rc_1,...,rc_n
+*  where:
+*    u_T_e = dual objective (û^T e)
+*    u_i = dual variable for constraint i (GLPK stores negative values)
+*    rc_j = reduced cost for variable j (w_j - û^T A_j)
 *
 *  Parameters:
 *  dc - collector object
@@ -146,11 +150,11 @@ void dual_collector_save_csv(DUAL_COLLECTOR *dc, const char *filename)
       }
 
       /* write header */
-      fprintf(fp, "iteration,obj_val");
+      fprintf(fp, "iteration,u_T_e");
       for (i = 1; i <= dc->m; i++)
-         fprintf(fp, ",row_%d", i);
+         fprintf(fp, ",u_%d", i);
       for (j = 1; j <= dc->n; j++)
-         fprintf(fp, ",col_%d", j);
+         fprintf(fp, ",rc_%d", j);
       fprintf(fp, "\n");
 
       /* write data rows */
