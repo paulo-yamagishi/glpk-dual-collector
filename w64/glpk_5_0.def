@@ -231,4 +231,14 @@ glp_weak_comp
 glp_strong_comp
 glp_top_sort
 glp_wclique_exact
+glp_create_dual_collector
+glp_delete_dual_collector
+glp_dual_collector_count
+glp_dual_collector_get_iteration
+glp_dual_collector_get_objval
+glp_dual_collector_get_row_dual
+glp_dual_collector_get_col_dual
+glp_dual_collector_save_csv
+glp_dual_collector_save_binary
+glp_dual_collector_print_summary
 ;; end of file ;;

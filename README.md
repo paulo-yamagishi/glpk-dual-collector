@@ -243,6 +243,85 @@ The `rc_j` column provides `w_j - û^T A_j` directly, avoiding expensive matrix-
 3. **Phase II only**: Collection starts after Phase I completes (dual feasibility achieved)
 4. **No duplicates**: Same iteration is never collected twice
 
+## Troubleshooting
+
+### "Undefined Symbol" Error on Linux
+
+If you get `undefined symbol: glp_create_dual_collector` or similar errors, this means your program is linking against a GLPK library that doesn't have the dual collector feature. Common causes:
+
+#### 1. Using System-Installed GLPK
+
+The most common issue is linking against a system-installed GLPK instead of your custom-built version.
+
+**Diagnosis**:
+```bash
+# Check which library the linker finds
+gcc -lglpk -Wl,--verbose 2>&1 | grep succeeded | grep glpk
+
+# Check if the library has dual collector symbols
+nm -D /usr/lib/x86_64-linux-gnu/libglpk.so | grep glp_create_dual_collector
+# (or wherever your system GLPK is installed)
+```
+
+**Solution - Static Linking** (Recommended):
+```bash
+# Link directly against the built static library
+gcc -o myprogram myprogram.c /path/to/glpk-dual-collector/src/.libs/libglpk.a -lm
+```
+
+**Solution - Specify Include/Library Paths**:
+```bash
+gcc -o myprogram myprogram.c \
+    -I/path/to/glpk-dual-collector/src \
+    -L/path/to/glpk-dual-collector/src/.libs \
+    -lglpk -lm
+```
+
+#### 2. Runtime Library Path (Shared Libraries)
+
+If using shared libraries, ensure the runtime linker finds the correct version:
+
+```bash
+# Check which library is loaded at runtime
+ldd ./myprogram | grep glpk
+
+# Set LD_LIBRARY_PATH if needed
+export LD_LIBRARY_PATH=/path/to/glpk-dual-collector/src/.libs:$LD_LIBRARY_PATH
+./myprogram
+```
+
+#### 3. Verify Your Built Library
+
+**Quick Test** - Use the verification program:
+```bash
+cd /path/to/glpk-dual-collector
+gcc -o verify examples/verify_dual_collector.c -I./src ./src/.libs/libglpk.a -lm
+./verify
+```
+
+If successful, you'll see "SUCCESS: All dual collector functions work!"
+
+**Manual Check** - Check symbols in the library:
+```bash
+cd /path/to/glpk-dual-collector
+nm src/.libs/libglpk.a | grep glp_create_dual_collector
+# Should show: T glp_create_dual_collector
+
+# For shared library (.so)
+nm -D src/.libs/libglpk.so | grep glp_create_dual_collector
+```
+
+#### 4. Clean Rebuild
+
+If you recently pulled updates, do a clean rebuild:
+
+```bash
+make clean
+autoreconf -fi
+./configure
+make
+```
+
 ## Compilation
 
 ### Build Example

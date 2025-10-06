@@ -38,7 +38,8 @@ dual_solutions.txt
 # Test executables and outputs
 test_dual_*
 test_real_*
-verify_*
+verify_test*
+verify
 instance_dual_*
 *.csv
 *.bin
