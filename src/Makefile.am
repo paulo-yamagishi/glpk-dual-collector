@@ -48,6 +48,7 @@ api/ckcnf.c \
 api/cplex.c \
 api/cpp.c \
 api/cpxbas.c \
+api/dualcoll.c \
 api/graph.c \
 api/gridgen.c \
 api/intfeas1.c \
@@ -200,6 +201,7 @@ simplex/spxlp.c \
 simplex/spxnt.c \
 simplex/spxprim.c \
 simplex/spxprob.c \
+simplex/dual_collector.c \
 simplex/spychuzc.c \
 simplex/spychuzr.c \
 simplex/spydual.c \

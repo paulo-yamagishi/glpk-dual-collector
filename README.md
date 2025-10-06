@@ -24,6 +24,7 @@ The dual solution collector captures all intermediate dual feasible solutions ge
 ### Building from Source
 
 ```bash
+autoreconf -fi
 ./configure
 make
 sudo make install
@@ -254,10 +255,11 @@ gcc -o example examples/dual_collector_example.c -I./src -lglpk
 ### From Source (Development)
 
 ```bash
+autoreconf -fi
 ./configure
 make
 cd examples
-gcc -o dual_example dual_collector_example.c -I../src ../src/.libs/libglpk.a
+gcc -o dual_example dual_collector_example.c -I../src ../src/.libs/libglpk.a -lm
 ./dual_example
 ```
 
