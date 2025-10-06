@@ -19,6 +19,32 @@ The dual solution collector captures all intermediate dual feasible solutions ge
 - **Automatic capacity management**: Storage grows dynamically as needed
 - **Multiple export formats**: CSV (human-readable) and binary (fast)
 
+## Quick Start: Using Your .mps/.lp File
+
+If you already have a problem file, you can collect dual solutions in just 3 steps:
+
+```bash
+# 1. Build the project
+autoreconf -fi && ./configure && make
+
+# 2. Run the dual collector with your file
+./examples/dual_collect your_problem.mps
+# Also supports: .lp (CPLEX LP format) and .glp (GLPK format)
+
+# 3. View results
+cat dual_solutions.csv
+```
+
+**Try it with the included example:**
+```bash
+./examples/dual_collect examples/plan.mps
+```
+
+This automatically:
+- Detects the file format from the extension
+- Solves using dual simplex with collection enabled
+- Exports all intermediate dual solutions to `dual_solutions.csv`
+
 ## Installation
 
 ### Building from Source

@@ -90,7 +90,7 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-bin_PROGRAMS = glpsol$(EXEEXT)
+bin_PROGRAMS = glpsol$(EXEEXT) dual_collect$(EXEEXT)
 subdir = examples
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/libtool.m4 \
@@ -106,14 +106,18 @@ CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)"
 PROGRAMS = $(bin_PROGRAMS)
-am_glpsol_OBJECTS = glpsol.$(OBJEXT)
-glpsol_OBJECTS = $(am_glpsol_OBJECTS)
-glpsol_LDADD = $(LDADD)
-glpsol_DEPENDENCIES = ../src/libglpk.la
+am_dual_collect_OBJECTS = dual_collect.$(OBJEXT)
+dual_collect_OBJECTS = $(am_dual_collect_OBJECTS)
+dual_collect_LDADD = $(LDADD)
+dual_collect_DEPENDENCIES = ../src/libglpk.la
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
 am__v_lt_1 = 
+am_glpsol_OBJECTS = glpsol.$(OBJEXT)
+glpsol_OBJECTS = $(am_glpsol_OBJECTS)
+glpsol_LDADD = $(LDADD)
+glpsol_DEPENDENCIES = ../src/libglpk.la
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -129,7 +133,8 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/glpsol.Po
+am__depfiles_remade = ./$(DEPDIR)/dual_collect.Po \
+	./$(DEPDIR)/glpsol.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -149,8 +154,8 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(glpsol_SOURCES)
-DIST_SOURCES = $(glpsol_SOURCES)
+SOURCES = $(dual_collect_SOURCES) $(glpsol_SOURCES)
+DIST_SOURCES = $(dual_collect_SOURCES) $(glpsol_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -300,6 +305,7 @@ top_srcdir = @top_srcdir@
 AM_CPPFLAGS = -I$(srcdir)/../src
 LDADD = ../src/libglpk.la
 glpsol_SOURCES = glpsol.c
+dual_collect_SOURCES = dual_collect.c
 all: all-am
 
 .SUFFIXES:
@@ -378,6 +384,10 @@ clean-binPROGRAMS:
 	$(am__rm_f) $(bin_PROGRAMS)
 	test -z "$(EXEEXT)" || $(am__rm_f) $(bin_PROGRAMS:$(EXEEXT)=)
 
+dual_collect$(EXEEXT): $(dual_collect_OBJECTS) $(dual_collect_DEPENDENCIES) $(EXTRA_dual_collect_DEPENDENCIES) 
+	@rm -f dual_collect$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(dual_collect_OBJECTS) $(dual_collect_LDADD) $(LIBS)
+
 glpsol$(EXEEXT): $(glpsol_OBJECTS) $(glpsol_DEPENDENCIES) $(EXTRA_glpsol_DEPENDENCIES) 
 	@rm -f glpsol$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(glpsol_OBJECTS) $(glpsol_LDADD) $(LIBS)
@@ -388,6 +398,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dual_collect.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/glpsol.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
@@ -550,6 +561,7 @@ clean: clean-am
 clean-am: clean-binPROGRAMS clean-generic clean-libtool mostlyclean-am
 
 distclean: distclean-am
+	-rm -f ./$(DEPDIR)/dual_collect.Po
 	-rm -f ./$(DEPDIR)/glpsol.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
@@ -596,6 +608,7 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
+	-rm -f ./$(DEPDIR)/dual_collect.Po
 	-rm -f ./$(DEPDIR)/glpsol.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
