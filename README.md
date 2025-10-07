@@ -45,6 +45,34 @@ This automatically:
 - Solves using dual simplex with collection enabled
 - Exports all intermediate dual solutions to `dual_solutions.csv`
 
+### Alternative: Simple Text Output (Dual Variables Only)
+
+For algorithm implementation, you may only need the dual variables (simplex multipliers) without the reduced costs. Use `dual_collect_simple` for a clean text format:
+
+```bash
+# Build (if not already done)
+make
+
+# Compile the simple collector
+gcc -o examples/dual_collect_simple examples/dual_collect_simple.c \
+    -I./src ./src/.libs/libglpk.a -lm
+
+# Run with your problem file and specify output file
+./examples/dual_collect_simple your_problem.mps duals.txt
+
+# View results (tab-separated: iteration, obj_val, u_1, ..., u_m)
+cat duals.txt
+```
+
+**Output format:**
+```
+iteration   obj_val   u_1   u_2   ...   u_m
+iteration   obj_val   u_1   u_2   ...   u_m
+...
+```
+
+Each line contains one intermediate dual solution with only the dual variables (no reduced costs), making it easier to parse for algorithm implementations.
+
 ## Installation
 
 ### Building from Source
