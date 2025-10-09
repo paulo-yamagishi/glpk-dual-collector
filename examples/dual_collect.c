@@ -19,24 +19,29 @@ int main(int argc, char *argv[])
     glp_smcp parm;
     glp_dual_collector *dc;
     const char *filename;
+    const char *output_file;
     const char *ext;
     int ret, m, n, count;
 
     /* Check arguments */
-    if (argc != 2)
+    if (argc < 2 || argc > 3)
     {
-        printf("Usage: %s <problem-file>\n", argv[0]);
+        printf("Usage: %s <problem-file> [output-file]\n", argv[0]);
+        printf("\nArguments:\n");
+        printf("  <problem-file>  Problem file (.mps, .lp, or .glp format)\n");
+        printf("  [output-file]   Optional CSV output file (default: dual_solutions.csv)\n");
         printf("\nSupported formats:\n");
         printf("  .mps      - MPS format (fixed or free)\n");
         printf("  .lp       - CPLEX LP format\n");
         printf("  .glp      - GLPK format\n");
-        printf("\nExample:\n");
+        printf("\nExamples:\n");
         printf("  %s problem.mps\n", argv[0]);
-        printf("  %s problem.lp\n", argv[0]);
+        printf("  %s problem.lp my_results.csv\n", argv[0]);
         return 1;
     }
 
     filename = argv[1];
+    output_file = (argc == 3) ? argv[2] : "dual_solutions.csv";
 
     /* Find file extension */
     ext = strrchr(filename, '.');
@@ -126,9 +131,9 @@ int main(int argc, char *argv[])
     printf("\nCollected %d intermediate dual feasible solutions\n", count);
 
     /* Save to CSV */
-    printf("\nExporting to dual_solutions.csv...\n");
-    glp_dual_collector_save_csv(dc, "dual_solutions.csv");
-    printf("Done! Results saved to dual_solutions.csv\n");
+    printf("\nExporting to %s...\n", output_file);
+    glp_dual_collector_save_csv(dc, output_file);
+    printf("Done! Results saved to %s\n", output_file);
 
 cleanup:
     /* Cleanup */

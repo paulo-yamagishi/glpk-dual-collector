@@ -11,11 +11,17 @@
 #include <stdlib.h>
 #include <glpk.h>
 
-int main(void)
+int main(int argc, char *argv[])
 {     glp_prob *P;
       glp_smcp parm;
       glp_dual_collector *dc;
+      const char *csv_file;
+      const char *bin_file;
       int ret, i, count;
+
+      /* Parse command line arguments */
+      csv_file = (argc >= 2) ? argv[1] : "dual_solutions.csv";
+      bin_file = (argc >= 3) ? argv[2] : "dual_solutions.bin";
 
       /* Create problem:
        *   maximize z = 10*x1 + 6*x2 + 4*x3
@@ -133,12 +139,12 @@ int main(void)
       }
 
       /* Save solutions to CSV file */
-      printf("\nSaving all solutions to dual_solutions.csv...\n");
-      glp_dual_collector_save_csv(dc, "dual_solutions.csv");
+      printf("\nSaving all solutions to %s...\n", csv_file);
+      glp_dual_collector_save_csv(dc, csv_file);
 
       /* Save solutions to binary file */
-      printf("Saving all solutions to dual_solutions.bin...\n");
-      glp_dual_collector_save_binary(dc, "dual_solutions.bin");
+      printf("Saving all solutions to %s...\n", bin_file);
+      glp_dual_collector_save_binary(dc, bin_file);
 
 cleanup:
       /* Cleanup */

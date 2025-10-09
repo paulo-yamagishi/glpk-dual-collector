@@ -28,8 +28,9 @@ If you already have a problem file, you can collect dual solutions in just 3 ste
 autoreconf -fi && ./configure && make
 
 # 2. Run the dual collector with your file
-./examples/dual_collect your_problem.mps
+./examples/dual_collect your_problem.mps [output.csv]
 # Also supports: .lp (CPLEX LP format) and .glp (GLPK format)
+# Optional: Specify output filename (defaults to dual_solutions.csv)
 
 # 3. View results
 cat dual_solutions.csv
@@ -38,12 +39,15 @@ cat dual_solutions.csv
 **Try it with the included example:**
 ```bash
 ./examples/dual_collect examples/plan.mps
+
+# Or with a custom output filename:
+./examples/dual_collect examples/plan.mps my_results.csv
 ```
 
 This automatically:
 - Detects the file format from the extension
 - Solves using dual simplex with collection enabled
-- Exports all intermediate dual solutions to `dual_solutions.csv`
+- Exports all intermediate dual solutions to `dual_solutions.csv` (or custom filename if specified)
 
 ### Alternative: Simple Text Output (Dual Variables Only)
 
