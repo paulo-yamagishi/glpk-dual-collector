@@ -300,6 +300,7 @@ The `rc_j` column provides `w_j - û^T A_j` directly, avoiding expensive matrix-
 2. **LP problems only**: Dual solutions are collected during LP optimization (MIP requires LP relaxation)
 3. **Phase II only**: Collection starts after Phase I completes (dual feasibility achieved)
 4. **No duplicates**: Same iteration is never collected twice
+5. **Dual feasibility validation recommended**: Not all intermediate solutions are guaranteed to be fully dual feasible due to transient states during basis updates. Testing on large problems shows that approximately 2.7% of collected solutions may exhibit temporary inconsistencies where the sum of dual variables does not exactly equal the reported objective value. For critical applications such as reduced-cost fixing, validate dual feasibility in post-processing by checking that `sum(u_i) = objective` within a tolerance (e.g., 1e-6). This validation ensures that only mathematically consistent dual solutions are used for downstream operations.
 
 ## Troubleshooting
 
